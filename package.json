@@ -1,0 +1,6 @@
+{
+  "name": "afterlife-web-updates",
+  "private": true,
+  "description": "Mises à jour du jeu web AFTERLIFE (bundles chiffrés et signés). Ce fichier indique au signataire la version du plugin de l'APK.",
+  "dependencies": { "@capgo/capacitor-updater": "7.54.14" }
+}

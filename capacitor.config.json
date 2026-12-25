@@ -1,0 +1,11 @@
+{
+  "appId": "com.afterlife.web",
+  "appName": "AFTERLIFE",
+  "webDir": "www",
+  "plugins": {
+    "extConfig": {},
+    "CapacitorUpdater": {
+      "publicKey": "-----BEGIN RSA PUBLIC KEY-----\nMIIBCgKCAQEA7px1Wq5ebg5WyOnA/FSUgqwfeEDWapf95bcY6hzgHOt0H+uatafz\nlQP2hlDH4DKm3qTv1Lln7w8AMXnd/2mwxVEwvhggsYpd/A2IswR1E0tfB1phMliK\nrFyWwq5nfXRkhOoHA9OwmbnVZsnxF5vHE8fq8HF87w57Ij5RCCkEOkVO6YV5iUGU\nTWfQ/hHj/jGCUg3iRCAFgrQgI+Qn3V/APqa7b+BQ/Gjl9GUo35UytmmqFmFcLFx5\n/ydLDS8i0v7Dxz4jUYHn/u+ENu4YienqmnGF4S8T7dV7pHmmruC5ouehF7HOo5ip\ndlalsW4hjpur7DNA+08zAOvUQYpnWadD3wIDAQAB\n-----END RSA PUBLIC KEY-----\n"
+    }
+  }
+}
