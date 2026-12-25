@@ -4,14 +4,17 @@ on:
     branches: [main]
     paths: ['incoming/*.enc']
 permissions:
-  contents: write
+  contents: write   # publier le bundle signé, rien d'autre
 concurrency: sign-bundle
 jobs:
   sign:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Signer et publier
+      # version figée par son empreinte ; le jeton GitHub n'est pas laissé sur le disque
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Signer
         env:
           KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
         run: |
@@ -25,19 +28,20 @@ jobs:
           openssl pkeyutl -decrypt -inkey "$W/k" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in "incoming/bundle-$n.key" -out "$W/s"
           openssl enc -d -aes-256-cbc -pbkdf2 -pass "file:$W/s" -in "$e" -out "$f"
           unzip -l "$f" | grep -q ' index.html$' || { echo "index.html manquant"; exit 1; }
-          sum=$(sha256sum "$f" | cut -d' ' -f1)
-          npx --yes @capgo/cli@8.130.1 bundle encrypt "$f" "$sum" --key "$W/k" --json > "$W/out.json"
-          rm -f "$W/k" "$W/s"
-          python3 - "$n" "$W/out.json" <<'PY'
-          import json, sys
-          n, p = sys.argv[1], sys.argv[2]
-          d = json.load(open(p))
-          json.dump({"version": n, "url": "https://raw.githubusercontent.com/" + __import__("os").environ["GITHUB_REPOSITORY"] + "/main/bundle-" + n + ".zip", "checksum": d["checksum"], "sessionKey": d["ivSessionKey"]}, open("version.json", "w"), indent=2)
-          PY
-          mv "$f"_encrypted.zip "bundle-$n.zip"
+          node tools/sign.mjs "$f" "$W/k" "$n" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/bundle-$n.zip" "bundle-$n.zip" version.json
+          rm -rf "$W"
           rm -f incoming/bundle-*
           ls bundle-*.zip | sort -V | head -n -1 | xargs -r rm -f
+          echo "N=$n" >> "$GITHUB_ENV"
+      # étape séparée : elle a le droit d'écrire mais ne voit pas la clé de signature
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # jamais d'application ni de bundle en clair ici
           rm -f ./*.apk
-          git add -A; git commit -m "Publier la version $n (signée)"; git push
+          test -z "$(ls incoming | grep bundle || true)"
+          git add -A; git commit -m "Publier la version $N (signée)"
+          git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" HEAD:main
